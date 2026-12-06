@@ -518,6 +518,20 @@ jobs:
           fi
           echo "已记录 AI 单测源码指纹: $NEW_HASH"
 
+      - name: "Run core file codec JVM unit tests"
+        run: |
+          echo "=== 执行 core 文件编解码 JVM 单元测试 ==="
+          ./gradlew :APP:core:testDebugUnitTest --build-cache -q > /tmp/core-test.log 2>&1 || {
+            echo "::error::core 单元测试失败"
+            tail -80 /tmp/core-test.log
+            echo "=== 失败用例明细 ==="
+            find APP/core/build/test-results -name '*.xml' -exec grep -l '<failure' {} \; 2>/dev/null | while read f; do
+              echo "--- $f ---"; sed -n '/<failure/,/<\/failure>/p' "$f" | head -40
+            done
+            exit 1
+          }
+          echo "=== core 测试通过 ==="
+
       - name: Build Release APK (arm64-v8a only)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
