@@ -4,19 +4,17 @@
     {
       "id": "document",
       "name": "文档",
-      "version": "1.4.16",
+      "version": "1.5.0",
       "author": "whmdg",
-      "description": "文档与表格查看（DOC / DOCX / XLSX / CSV）。",
+      "description": "表格查看编辑（XLSX / CSV）。",
       "type": "hybrid",
-      "file": "document/document-1.4.16.zip",
-      "updatedAt": "2026-12-04 01:05",
-      "sha256": "6406fcf98dd22d0832ff1b8c611eb56532d66ebdc235fa615256123a12015391",
-      "size": 1767551,
+      "file": "document/document-1.5.0.zip",
+      "updatedAt": "2026-12-19 22:55",
+      "sha256": "5979a4443eafbd962cfe5061a70c49e4b381204f0b399c6a7e1f3bc9154a5df7",
+      "size": 1369972,
       "minHostVersion": 1,
       "capabilities": {
         "extensions": [
-          "doc",
-          "docx",
           "xlsx",
           "csv"
         ],
