@@ -461,9 +461,14 @@ jobs:
       - name: Generate NDK auth files
         env:
           AUTH_K1_PASSWORD: ${{ secrets.AUTH_K1_PASSWORD }}
+          AUTH_K2_PASSWORD: ${{ secrets.AUTH_K2_PASSWORD }}
         run: |
           if [ -z "$AUTH_K1_PASSWORD" ]; then
             echo "::error::Secret AUTH_K1_PASSWORD is empty."
+            exit 1
+          fi
+          if [ -z "$AUTH_K2_PASSWORD" ]; then
+            echo "::error::Secret AUTH_K2_PASSWORD is empty."
             exit 1
           fi
           pip install argon2-cffi
