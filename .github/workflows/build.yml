@@ -149,11 +149,12 @@ jobs:
           echo "待打包: $FILTERED"
           echo "待编译 DEX: $DEXDIRS"
 
-          # ── AI 模块单测：仅当测试代码/被测源码有变化时才跑 ──
-          # 指纹覆盖 ai 模块的 src/test/** 与 src/main/**；上次跑完由 build 作业
-          # 记录到本仓 main 分支的 .ai_tests_hash。测试通过后源码再改仍需重跑。
+          # ── AI 模块单测：仅当测试代码/被测逻辑源码有变化时才跑 ──
+          # 指纹覆盖 ai 模块的 src/test/** 与非 UI 的 src/main/**（排除 world/ui/**）；
+          # 上次跑完由 build 作业记录到本仓 main 分支的 .ai_tests_hash。测试通过后源码再改仍需重跑。
           AI_FILES=$(git -c core.quotepath=false ls-files -- \
-            'APP/Models/ai/src/test/**' 'APP/Models/ai/src/main/**' || true)
+            'APP/Models/ai/src/test/**' 'APP/Models/ai/src/main/**' \
+            ':(exclude)APP/Models/ai/src/main/java/com/whmdg/mczj/tools/ai/world/ui/**' || true)
           AI_HASH=$(printf '%s\n' "$AI_FILES" | while IFS= read -r f; do
             [ -n "$f" ] || continue
             git hash-object "$f" 2>/dev/null || echo "MISSING:$f"
@@ -490,9 +491,8 @@ jobs:
         if: needs.detect.outputs.ai_tests_changed == 'true'
         run: |
           echo "=== 执行 AI 模块 JVM 单元测试 ==="
-          ./gradlew :APP:Models:ai:testDebugUnitTest --build-cache -q > /tmp/test.log 2>&1 || {
+          ./gradlew :APP:Models:ai:testDebugUnitTest --build-cache --console=plain || {
             echo "::error::AI 模块单元测试失败"
-            tail -60 /tmp/test.log
             echo "=== 失败用例明细 ==="
             find APP/Models/ai/build/test-results -name '*.xml' -exec grep -l '<failure' {} \; 2>/dev/null | while read f; do
               echo "--- $f ---"; sed -n '/<failure/,/<\/failure>/p' "$f" | head -40
@@ -526,9 +526,8 @@ jobs:
       - name: "Run core file codec JVM unit tests"
         run: |
           echo "=== 执行 core 文件编解码 JVM 单元测试 ==="
-          ./gradlew :APP:core:testDebugUnitTest --build-cache -q > /tmp/core-test.log 2>&1 || {
+          ./gradlew :APP:core:testDebugUnitTest --build-cache --console=plain || {
             echo "::error::core 单元测试失败"
-            tail -80 /tmp/core-test.log
             echo "=== 失败用例明细 ==="
             find APP/core/build/test-results -name '*.xml' -exec grep -l '<failure' {} \; 2>/dev/null | while read f; do
               echo "--- $f ---"; sed -n '/<failure/,/<\/failure>/p' "$f" | head -40
@@ -552,9 +551,8 @@ jobs:
           else
             echo "普通编译模式：R8 仅裁剪资源"
           fi
-          ./gradlew :APP:app:assembleRelease --build-cache $COMPACT_FLAG -q > /tmp/build.log 2>&1 || {
-            echo "::error::编译失败，以下是错误日志："
-            tail -80 /tmp/build.log
+          ./gradlew :APP:app:assembleRelease --build-cache $COMPACT_FLAG --console=plain || {
+            echo "::error::编译失败，请查看上方 Gradle 日志"
             exit 1
           }
           echo "编译成功"
